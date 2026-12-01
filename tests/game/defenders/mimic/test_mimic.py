@@ -1,5 +1,6 @@
 import math
 
+import pytest
 from PySide6.QtGui import QColor, QGuiApplication, QImage, QPainter
 
 from dungeons_desktops.core.geometry import Rect, Vec2
@@ -14,6 +15,8 @@ from dungeons_desktops.game.defenders.mimic.actor import (
     CHOMP_AT,
     FRONT,
     GULP_TIME,
+    HOARD_LOFT,
+    HOARD_LOFT_AT,
     HOP_RANGE,
     HOP_SLIDE,
     KNIFE_DAMAGE,
@@ -704,3 +707,18 @@ def test_it_draws_in_every_form():
     mimic.knife = Knife(Vec2(250, 690), Vec2(270, 685), spin=1.0)
     draw_mimic(painter, mimic, QColor(0, 0, 0))
     painter.end()
+
+
+def test_hoard_spray_loft_scales_with_range_so_close_shots_do_not_aim_overhead():
+    mouth = Vec2(400, 650)
+
+    def loft(reach: float) -> float:
+        target = Vec2(mouth.x + reach, mouth.y)
+        aim = Mimic._hoard_aim(mouth, target)
+        # Reconstruct aim-point height from the unit aim along the horizontal reach.
+        return -aim.y / aim.x * reach
+
+    assert loft(40) == pytest.approx(HOARD_LOFT * 40 / HOARD_LOFT_AT)
+    assert loft(40) < loft(120) < loft(HOARD_LOFT_AT)
+    assert loft(HOARD_LOFT_AT) == pytest.approx(HOARD_LOFT)
+    assert loft(HOARD_LOFT_AT * 2) == pytest.approx(HOARD_LOFT)

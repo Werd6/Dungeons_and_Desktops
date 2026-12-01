@@ -7,7 +7,8 @@ from dungeons_desktops.rig.biped import BipedLayout
 from dungeons_desktops.rig.skeleton import Skeleton
 from dungeons_desktops.rig.walk import WalkSettings
 
-SPEED = 0.5
+SPEED = 0.625
+"""Walk/climb/hang pace vs an adventurer (was 0.5; +25%)."""
 MOVES = replace(
     adventurer.MOVES,
     walk_speed=adventurer.MOVES.walk_speed * SPEED,

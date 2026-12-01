@@ -25,6 +25,9 @@ where = ["src"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+markers = [
+    "slow: long gameplay simulations (deselect with '-m \"not slow\"')",
+]
 
 [tool.ruff]
 line-length = 100

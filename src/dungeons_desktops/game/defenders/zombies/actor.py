@@ -17,7 +17,7 @@ from dungeons_desktops.game.world.api import World
 from dungeons_desktops.navigation.planner import Anchor, Planner
 from dungeons_desktops.rig.locomotion import PoseMode
 
-ZOMBIE_HP = 6
+ZOMBIE_HP = 12
 ZOMBIE_DAMAGE = 1
 ZOMBIE_PACK = 10
 ATTACK_COOLDOWN = 0.75
@@ -160,7 +160,6 @@ class Zombie(Goblin):
         target = self.target
         if target is not None and self._in_reach(target):
             spawn_at = target.contact()
-            inherited_hp = self.hp
             damage = FRENZY_DAMAGE if self.frenzy > 0.0 else ZOMBIE_DAMAGE
             killed = target.hurt_from(
                 self,
@@ -171,8 +170,7 @@ class Zombie(Goblin):
                 "Clawed down by a zombie!",
             )
             if killed:
-                newborn = self.world.add_zombie(
+                self.world.add_zombie(
                     spawn_at, legendary=getattr(self, "legendary", False)
                 )
-                newborn.damage = newborn.max_hp - inherited_hp
                 self._start_pack_frenzy()

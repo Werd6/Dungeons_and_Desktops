@@ -211,7 +211,9 @@ HOARD_HIT = 4.5
 HOARD_HIT_SMALL = 2.5
 """Hitbox for the little coins, gems and knives."""
 HOARD_LOFT = 70.0
-"""Aim this far above the target so the volley arcs down onto him."""
+"""Max aim lift above the target so the volley arcs down onto him."""
+HOARD_LOFT_AT = 200.0
+"""Distance that gets the full `HOARD_LOFT`; closer shots loft less so they don't sail over."""
 HOARD_BOW, HOARD_AXE, HOARD_SKULL = 0, 1, 2
 HOARD_COIN, HOARD_KNIFE, HOARD_GEM = 3, 4, 5
 HOARD_BIG = (HOARD_BOW, HOARD_AXE, HOARD_SKULL)
@@ -1250,8 +1252,9 @@ class Mimic(Mortal):
     def _spit_hoard(self, target: Stickman) -> None:
         """One wave of mixed big weapons and small junk toward `target`."""
         mouth = self.mouth()
-        # Lob above him so gravity drops the spray onto the target instead of the floor.
-        aim = (target.center() + Vec2(0.0, -HOARD_LOFT) - mouth).normalized()
+        # Lob above him so gravity drops the spray on target; loft scales with range so
+        # close shots don't aim over his head.
+        aim = self._hoard_aim(mouth, target.center())
         rng = self.world.random
         for _ in range(HOARD_SHOTS):
             spread = rng.uniform(-0.28, 0.28)
@@ -1269,6 +1272,13 @@ class Mimic(Mortal):
         self.world.debris.burst(
             mouth, aim, 8, 150.0, spread=0.45, chunks=3, puffs=3, scale=0.7
         )
+
+    @staticmethod
+    def _hoard_aim(mouth: Vec2, target: Vec2) -> Vec2:
+        """Unit aim toward `target`, lofted by a distance-scaled amount."""
+        reach = mouth.distance_to(target)
+        loft = HOARD_LOFT * clamp(reach / HOARD_LOFT_AT, 0.0, 1.0)
+        return (target + Vec2(0.0, -loft) - mouth).normalized()
 
     def _update_hoard_shots(self, dt: float) -> None:
         kept = []

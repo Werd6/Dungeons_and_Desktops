@@ -4,7 +4,7 @@ from dungeons_desktops.core.geometry import Rect, Vec2
 from dungeons_desktops.desktop.menu import DEFENDER_NAMES
 from dungeons_desktops.desktop.session import DesktopSession
 from dungeons_desktops.desktop.windows import FakeWindowSource
-from dungeons_desktops.game.defenders.zombies.actor import ZOMBIE_PACK
+from dungeons_desktops.game.defenders.zombies.actor import ZOMBIE_HP, ZOMBIE_PACK
 from dungeons_desktops.game.world.simulation import SimWorld
 from dungeons_desktops.navigation.planner import Anchor
 from dungeons_desktops.navigation.terrain import SurfaceKind, TerrainChange
@@ -24,7 +24,7 @@ def test_zombie_moves_slower_than_a_walking_adventurer():
     adventurer = world.add_stickman(Vec2(300, 600))
     adventurer.set_goal(Vec2(1300, 600))
     advance(world, 2.0)
-    assert 25 < zombie.contact().x - 100 <= 50
+    assert 30 < zombie.contact().x - 100 <= 65
     assert adventurer.contact().x - 300 > 90
     assert zombie.target is adventurer
 
@@ -156,17 +156,16 @@ def lethal_claw(world, zombie):
     return prey
 
 
-@pytest.mark.parametrize("hp", [6, 2, 0.5])
-def test_each_kill_spawns_one_zombie_with_the_killers_current_hp(hp):
+def test_each_kill_spawns_one_full_hp_zombie():
     world = SimWorld([], 600, 1400)
     zombie = world.add_zombie(Vec2(400, 600))
-    zombie.damage = zombie.max_hp - hp
+    zombie.damage = zombie.max_hp - 2
     prey = lethal_claw(world, zombie)
     assert not prey.animated and world.kills == 1
     assert len(world.zombies) == 2
     newborn = world.zombies[-1]
     assert newborn.contact() == prey.contact()
-    assert newborn.hp == zombie.hp == hp
+    assert newborn.hp == newborn.max_hp == ZOMBIE_HP
     assert newborn is not zombie and not newborn.dead
     zombie._resolve_attack()
     zombie.weapon.cancel()
@@ -174,18 +173,6 @@ def test_each_kill_spawns_one_zombie_with_the_killers_current_hp(hp):
     zombie.weapon.apply(zombie.pose().copy(), zombie.locomotion.mode, 0.5, frozenset())
     zombie._resolve_attack()
     assert len(world.zombies) == 2 and world.kills == 1
-
-
-def test_offspring_passes_its_further_reduced_hp_to_the_next_generation():
-    world = SimWorld([], 600, 1400)
-    parent = world.add_zombie(Vec2(400, 600))
-    parent.damage = 3
-    lethal_claw(world, parent)
-    child = world.zombies[-1]
-    world.hurt_monster(child, 2, child.center(), Vec2(0, 0))
-    lethal_claw(world, child)
-    assert len(world.zombies) == 3
-    assert parent.hp == 3 and child.hp == world.zombies[-1].hp == 1
 
 
 def test_newborn_waits_until_next_simulation_step_to_act(monkeypatch):
@@ -220,11 +207,12 @@ def test_offspring_keeps_the_defender_active_after_original_pack_dies():
     parent.damage = 4
     lethal_claw(session, parent)
     child = session.zombies[-1]
+    assert child.hp == child.max_hp == ZOMBIE_HP
     for zombie in originals:
         session.hurt_monster(zombie, zombie.hp, zombie.center(), Vec2(0, 0))
     advance(session, 0.1)
     assert session.defender == "zombies" and session.zombies == [child]
-    assert session.defender_health == pytest.approx(2 / (ZOMBIE_PACK * parent.max_hp))
+    assert session.defender_health == pytest.approx(ZOMBIE_HP / (ZOMBIE_PACK * ZOMBIE_HP))
     session.hurt_monster(child, child.hp, child.center(), Vec2(0, 0))
     advance(session, 0.1)
     assert session.defender == "goblins"
@@ -269,7 +257,7 @@ def test_zombies_attack_on_walls_and_ceilings_and_keep_a_grip(kind, separation, 
     assert prey.hp == before - 1
     if lethal:
         assert not prey.animated and len(world.zombies) == 2
-        assert world.zombies[-1].hp == zombie.hp == 2.5
+        assert world.zombies[-1].hp == ZOMBIE_HP
     else:
         assert len(world.zombies) == 1
         advance(world, 0.5)
