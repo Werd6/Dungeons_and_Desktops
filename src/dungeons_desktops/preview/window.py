@@ -78,8 +78,8 @@ HELP = (
     "selected (green marker), Tab to switch:  W wander  S stop  R ragdoll  Space get up  "
     "1-9 barbarian/wizard/rogue/paladin/ranger/cleric/alchemist/druid/sorcerer  "
     "0 fighter  Y Soulforger  F attack\n"
-    "N add adventurer  G add goblin  M add worm  B add dragon  V dragon colour  I add mind flayer  "
-    "P add displacer beast  T add minotaur  L add lich  C add mimic  H add hydra  "
+    "N add adventurer  G add goblin  M add worm  B add dragon  V dragon colour  I add brain squid  "
+    "P add copycat  T add minotaur  L add lich  C add mimic  H add hydra  "
     "K add kobold drake  Z add drow lizard rider  X add chimera  "
     "Q add Graveknights  "
     "D surfaces"
@@ -248,8 +248,8 @@ class RigPreviewWindow(QWidget):
             ("Add goblin", self.controller.spawn_goblin),
             ("Add worm", self.controller.spawn_worm),
             ("Add dragon", self.controller.spawn_dragon),
-            ("Add mind flayer", self.controller.spawn_mindflayer),
-            ("Add displacer beast", self.controller.spawn_displacer),
+            ("Add brain squid", self.controller.spawn_mindflayer),
+            ("Add copycat", self.controller.spawn_displacer),
             ("Add minotaur", self.controller.spawn_minotaur),
             ("Add aboleth", self.controller.spawn_aboleth),
             ("Add lich", self.controller.spawn_lich),

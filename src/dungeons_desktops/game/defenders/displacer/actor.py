@@ -1226,13 +1226,13 @@ class Displacer(Mortal):
             points = [root + way * (length * f) for f in (0.5, 0.75, 1.0)]
             most, margin, damage = STAB_HITS, STAB_MARGIN, STAB_DAMAGE
             shove_of = way * STAB_PUSH
-            death = "Speared by a displacer beast's tentacle!"
+            death = "Speared by a copycat's tentacle!"
         else:
             points = [self.to_world(self.paw_at(t))]
             most, margin, damage = 1, CLAW_GRAB, CLAW_DAMAGE
             forward = along(self.up) * float(self.heading)
             shove_of = forward * CLAW_PUSH + self.up * (CLAW_PUSH * 0.4)
-            death = "Raked by displacer beast claws!"
+            death = "Raked by copycat claws!"
         for stickman in self.world.stickmen:
             if len(self._struck) >= most:
                 return
@@ -1465,10 +1465,10 @@ class Displacer(Mortal):
             death = "Torn apart by the Warp Stalker!"
             damage = LEGENDARY_POUNCE_DAMAGE
         elif leap.kind == "frenzy":
-            death = "Mauled by a frenzied displacer beast!"
+            death = "Mauled by a frenzied copycat!"
             damage = POUNCE_DAMAGE
         else:
-            death = "Mauled by the displacer beast!"
+            death = "Mauled by the copycat!"
             damage = POUNCE_DAMAGE
         leap.killed = quarry.hurt_from(self, damage, middle, push, "displacer", death)
         if leap.killed and leap.kind == "frenzy" and self.frenzy_left > 0.0:

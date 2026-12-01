@@ -493,8 +493,8 @@ class MindFlayer(Floater, Mortal):
                 BLAST_DAMAGE,
                 point,
                 push,
-                "mind flayer",
-                "Mind-blasted by the mind flayer!",
+                "brain squid",
+                "Mind-blasted by the brain squid!",
                 False,
             )
             if killed:

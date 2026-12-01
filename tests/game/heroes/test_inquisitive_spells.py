@@ -137,22 +137,19 @@ def test_simulacrum_has_priority_without_needing_an_enemy_in_range(distance):
     assert len(hero.copies) == 1 and hero.cooldowns[Ability.SIMULACRUM] > 9
 
 
-@pytest.mark.parametrize("ability", [
-    Ability.CHROMATIC_RAY, Ability.MAGIC_MISSILE, Ability.DIMENSION_DOOR,
-])
-def test_copy_can_cast_other_spells(ability):
-    world, hero, target = scene(Ability.SIMULACRUM, far=ability is Ability.DIMENSION_DOOR)
+def test_copy_only_casts_magic_missiles():
+    world, hero, target = scene(Ability.SIMULACRUM)
     copy = hero._summon()
     copy.wander = False
     copy.recovery = 0
-    copy.cooldowns = {key: 0 if key is ability else 999 for key in copy.cooldowns}
-    assert copy.cast_spell(ability)
+    assert set(copy.cooldowns) == {Ability.MAGIC_MISSILE}
+    assert not copy.cast_spell(Ability.CHROMATIC_RAY)
+    assert not copy.cast_spell(Ability.DIMENSION_DOOR)
+    assert not copy.cast_spell(Ability.SIMULACRUM)
+    assert copy.cast_spell(Ability.MAGIC_MISSILE)
     advance(copy, 3)
-    if ability is Ability.DIMENSION_DOOR:
-        assert copy.contact().distance_to(hero.contact()) > 60
-    else:
-        assert target.damage == (4 if ability is Ability.CHROMATIC_RAY else 5)
-    assert not hero.spells.rays and not hero.spells.missiles
+    assert target.damage == 5
+    assert not copy.spells.rays and not hero.spells.rays
     assert len(world.heroes) == 1
 
 

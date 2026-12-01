@@ -197,7 +197,7 @@ def test_progress_menu_shows_saved_counts_and_refreshes_live(tmp_path):
         progress.record_kill("fighter", "devourer")
         dialog.refresh_timer.timeout.emit()
         assert rows(dialog.monsters)["Lich"] == "14"
-        assert rows(dialog.monsters)["Mind flayer"] == "2"
+        assert rows(dialog.monsters)["Brain squid"] == "2"
         assert not {"Skeleton", "Thrall", "Intellect devourer"} & rows(dialog.monsters).keys()
         dialog.close()
         assert not dialog.refresh_timer.isActive()

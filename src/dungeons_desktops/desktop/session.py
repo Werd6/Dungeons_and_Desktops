@@ -19,8 +19,8 @@ them, each a different chromatic colour, arriving on the frontmost window; once 
 drake is dead the riders on foot vanish too), the hydra (bursts out of the frontmost
 window), the mimic (sits disguised as a treasure chest
 on the frontmost window), the lich (rises on the frontmost window),
-the minotaur (stomps in on the frontmost window), the displacer beast (prowls in on
-the frontmost window), the mind flayer
+the minotaur (stomps in on the frontmost window), the copycat (prowls in on
+the frontmost window), the brain squid
 (appears on the frontmost window, and its thralls and intellect devourers fight on its
 side), the burrow worm, a goblin war band (arriving together on the frontmost window),
 or the dragon (flies in from a side).

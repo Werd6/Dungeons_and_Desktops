@@ -64,11 +64,14 @@ class Iggy(Stickman):
         self.locomotion.upper = self.weapon
         self.cat = CatCompanion(self)
         self.spells = IggySpells(world, self)
-        self.cooldowns = {
-            ability: (DOOR_FIRST if ability is Ability.DIMENSION_DOOR else 0.0)
-            for ability in Ability
-            if not (self.is_simulacrum and ability is Ability.SIMULACRUM)
-        }
+        # Simulacra only fire magic missiles; rays (and doors / more copies) stay on Iggy.
+        if self.is_simulacrum:
+            self.cooldowns = {Ability.MAGIC_MISSILE: 0.0}
+        else:
+            self.cooldowns = {
+                ability: (DOOR_FIRST if ability is Ability.DIMENSION_DOOR else 0.0)
+                for ability in Ability
+            }
         self.cast_time = 0.0
         self.cast_target: object | None = None
         self.cast_point = self.center()
@@ -145,6 +148,8 @@ class Iggy(Stickman):
             return False
         found = self.world.nearest_monster(self.center(), CAST_RANGE)
         ready = [spell for spell, wait in self.cooldowns.items() if wait <= 0]
+        if self.is_simulacrum:
+            ready = [spell for spell in ready if spell is Ability.MAGIC_MISSILE]
         door = None
         if Ability.DIMENSION_DOOR in ready and ability in (None, Ability.DIMENSION_DOOR):
             door = choose_door(self)
@@ -156,6 +161,8 @@ class Iggy(Stickman):
             elif spell is Ability.SIMULACRUM:
                 if len(self.copies) < COPY_LIMIT:
                     eligible.append(spell)
+            elif spell is Ability.CHROMATIC_RAY and self.is_simulacrum:
+                continue
             elif found is not None:
                 eligible.append(spell)
         if ability is not None:

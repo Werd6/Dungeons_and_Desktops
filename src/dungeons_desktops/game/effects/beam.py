@@ -120,8 +120,16 @@ def beam_body(actor: object, margin: float) -> BeamBody:
         head = actor.project(lich.SKULL.x, 0, lich.SKULL.y)
         capsules = [(head, head, lich.SKULL_RADIUS + margin),
                     (actor.project(0, 0, -31), actor.project(0, 0, -6), lich.BODY_RADIUS + margin)]
+    elif not capsules:
+        capsules = [(point, point, 4 + margin) for point in body_points(actor)]
 
-    return BeamBody(bounds, [], test, margin)
+    if not capsules:
+        return BeamBody((0, 0, 0, 0), [])
+    left = min(min(a.x, b.x) - r for a, b, r in capsules)
+    right = max(max(a.x, b.x) + r for a, b, r in capsules)
+    top = min(min(a.y, b.y) - r for a, b, r in capsules)
+    bottom = max(max(a.y, b.y) + r for a, b, r in capsules)
+    return BeamBody((left, top, right, bottom), capsules)
 
 
 def _clip(start: Vec2, end: Vec2, bounds) -> tuple[float, float] | None:

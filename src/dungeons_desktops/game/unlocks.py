@@ -28,9 +28,9 @@ DEFENDER_NAMES = {
     "zombies": "Zombies",
     "drow": "Drow",
     "graveknights": "Graveknights",
-    "displacer": "Displacer beast",
+    "displacer": "Copycat",
     "chimera": "Chimera",
-    "mindflayer": "Mind flayer",
+    "mindflayer": "Brain squid",
     "hydra": "Hydra",
     "aboleth": "Aboleth",
 }

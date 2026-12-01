@@ -161,12 +161,12 @@ class RigPreviewController(SimWorld):
 
     def spawn_mindflayer(self) -> None:
         self.add_mindflayer()
-        self.status = "A mind flayer floats in - it blasts, stuns and enthralls adventurers"
+        self.status = "A brain squid floats in - it blasts, stuns and enthralls adventurers"
 
     def spawn_displacer(self) -> None:
         self.add_displacer()
         self.status = (
-            "A displacer beast prowls in - it climbs walls and undersides, stalks and pounces"
+            "A copycat prowls in - it climbs walls and undersides, stalks and pounces"
         )
 
     def spawn_minotaur(self) -> None:
